@@ -117,8 +117,8 @@ export default function RegisterPage() {
             <RiPulseFill style={{ color: 'white', fontSize: '22px' }} />
           </div>
           <div>
-            <p style={{ color: 'white', fontWeight: 700, fontSize: '15px', margin: 0 }}>EMS Portal</p>
-            <p style={{ color: '#475569', fontSize: '11px', margin: 0 }}>Employee Management System</p>
+            <p style={{ color: 'white', fontWeight: 700, fontSize: '15px', margin: 0 }}>HRMS Portal</p>
+            <p style={{ color: '#475569', fontSize: '11px', margin: 0 }}>Human Resource Management System</p>
           </div>
         </div>
 

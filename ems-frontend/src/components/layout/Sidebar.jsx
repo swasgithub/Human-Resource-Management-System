@@ -152,7 +152,7 @@ export default function Sidebar() {
             </div>
             {!isEffectivelyCollapsed && (
               <div style={{ whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                <p style={{ color: 'white', fontWeight: 700, fontSize: 14, letterSpacing: '0.04em', margin: 0 }}>EMS Portal</p>
+                <p style={{ color: 'white', fontWeight: 700, fontSize: 14, letterSpacing: '0.04em', margin: 0 }}>HRMS Portal</p>
                 <p style={{ color: 'var(--text-faint, #475569)', fontSize: 11, margin: 0 }}>Management System</p>
               </div>
             )}

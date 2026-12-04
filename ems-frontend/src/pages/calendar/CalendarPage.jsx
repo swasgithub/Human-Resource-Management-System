@@ -4,8 +4,8 @@ import { createHoliday, deleteHoliday, getHolidaysByYear, updateHoliday } from '
 import { useAuth } from '../../context/AuthContext';
 import { ConfirmModal, EmptyState, ErrorBanner, SectionLoading } from '../../components/ui/SharedComponents';
 
-const TYPES = ['NATIONAL', 'REGIONAL', 'COMPANY', 'OPTIONAL'];
-const typeColors = { NATIONAL: '#60a5fa', REGIONAL: '#f472b6', COMPANY: '#a78bfa', OPTIONAL: '#fbbf24' };
+const TYPES = ['NATIONAL', 'FESTIVAL', 'PUBLIC', 'COMPANY', 'OPTIONAL', 'OTHER'];
+const typeColors = { NATIONAL: '#60a5fa', FESTIVAL: '#f472b6', PUBLIC: '#34d399', COMPANY: '#a78bfa', OPTIONAL: '#fbbf24', OTHER: '#94a3b8' };
 const blankHoliday = { name: '', date: '', description: '', holidayType: 'COMPANY', optional: false };
 const monthName = (date) => date.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 const isoDate = (year, month, day) => `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;

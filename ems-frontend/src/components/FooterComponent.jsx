@@ -39,7 +39,7 @@ const FooterComponent = () => {
 
       {/* Footer Bottom */}
       <div className="bg-secondary text-center py-2">
-        <small>© {new Date().getFullYear()} All Rights Reserved | EMS System</small>
+        <small>© {new Date().getFullYear()} All Rights Reserved | HRMS Portal</small>
       </div>
     </footer>
   );
