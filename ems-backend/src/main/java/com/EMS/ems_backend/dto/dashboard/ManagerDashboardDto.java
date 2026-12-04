@@ -1,0 +1,3 @@
+package com.EMS.ems_backend.dto.dashboard;
+import com.EMS.ems_backend.dto.LeaveDto; import com.EMS.ems_backend.dto.MeetingDto; import java.util.List;
+public record ManagerDashboardDto(long teamSize, long teamPresentToday, long teamAbsentToday, long teamLateToday, long teamPendingLeaves, long activeTeamProjects, long unreadNotifications, List<MeetingDto> upcomingTeamMeetings, List<ChartDataDto> attendanceChart, List<ProjectStatusDistributionDto> projectStatusDistribution, List<DepartmentAttendanceDto> departmentAttendance, List<RecentActivityDto> recentActivity, List<LeaveDto> pendingLeaveRequests) {}

@@ -1,0 +1,11 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { forgotPassword } from '../services/authService';
+
+export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState(''); const [sent, setSent] = useState(false); const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const submit = async (e) => { e.preventDefault(); setLoading(true); setError(''); try { await forgotPassword(email); setSent(true); } catch { setError('Unable to request a reset link. Please try again later.'); } finally { setLoading(false); } };
+  return <AuthCard title="Forgot your password?" description="Enter your work email and we’ll send a reset link if an active account exists.">{sent ? <p style={success}>If that email belongs to an active account, a reset link has been sent. Check your inbox.</p> : <form onSubmit={submit} style={form}><input required type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" style={input} />{error && <p style={errorStyle}>{error}</p>}<button disabled={loading} style={button}>{loading ? 'Sending…' : 'Send reset link'}</button></form>}<Link to="/login" style={link}>Back to sign in</Link></AuthCard>;
+}
+export function AuthCard({ title, description, children }) { return <main style={page}><section style={card}><h1 style={{ margin: 0, color: 'white' }}>{title}</h1><p style={{ color: '#94a3b8', fontSize: 14, lineHeight: 1.5 }}>{description}</p>{children}</section></main>; }
+const page={minHeight:'100vh',display:'grid',placeItems:'center',padding:16,background:'#080d1a'}; const card={width:'min(420px,100%)',boxSizing:'border-box',padding:32,background:'#111827',border:'1px solid #1e2d45',borderRadius:16}; const form={display:'grid',gap:12}; const input={boxSizing:'border-box',width:'100%',padding:12,borderRadius:10,border:'1px solid #334155',background:'#0f172a',color:'white'}; const button={padding:12,border:0,borderRadius:10,background:'#7c3aed',color:'white',cursor:'pointer',fontWeight:600}; const link={display:'block',marginTop:20,color:'#a78bfa',fontSize:13}; const success={color:'#86efac',lineHeight:1.5}; const errorStyle={color:'#f87171',fontSize:13,margin:0};

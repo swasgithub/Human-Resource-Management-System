@@ -1,11 +1,15 @@
 package com.EMS.ems_backend.controller;
 
 import com.EMS.ems_backend.dto.EmployeeDto;
+import com.EMS.ems_backend.dto.MyProfileUpdateDto;
+import com.EMS.ems_backend.dto.ManagerAssignmentDto;
 import com.EMS.ems_backend.service.EmployeeService;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 import java.util.List;
 
@@ -16,6 +20,17 @@ import java.util.List;
 public class EmployeeController {
 
     private EmployeeService employeeService;
+
+    @GetMapping("/me")
+    public ResponseEntity<EmployeeDto> getMyProfile() {
+        return ResponseEntity.ok(employeeService.getMyProfile());
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<EmployeeDto> updateMyProfile(
+            @Valid @RequestBody MyProfileUpdateDto profile) {
+        return ResponseEntity.ok(employeeService.updateMyProfile(profile));
+    }
 
     //Build add employee REST API
     @PostMapping
@@ -38,6 +53,25 @@ public class EmployeeController {
         List<EmployeeDto> employees = employeeService.getAllEmployees();
         return ResponseEntity.ok(employees);
 
+    }
+
+    @GetMapping("/direct-reports")
+    @PreAuthorize("hasRole('MANAGER')")
+    public ResponseEntity<List<EmployeeDto>> getDirectReports() {
+        return ResponseEntity.ok(employeeService.getDirectReports());
+    }
+
+    @GetMapping("/managers")
+    @PreAuthorize("hasAnyRole('HR', 'ADMIN')")
+    public ResponseEntity<List<EmployeeDto>> getEligibleManagers() {
+        return ResponseEntity.ok(employeeService.getEligibleManagers());
+    }
+
+    @PutMapping("{id}/manager")
+    @PreAuthorize("hasAnyRole('HR', 'ADMIN')")
+    public ResponseEntity<EmployeeDto> assignManager(@PathVariable("id") Long employeeId,
+                                                      @Valid @RequestBody ManagerAssignmentDto assignment) {
+        return ResponseEntity.ok(employeeService.assignManager(employeeId, assignment));
     }
     //Build Update Employee REST API
     @PutMapping("{id}")

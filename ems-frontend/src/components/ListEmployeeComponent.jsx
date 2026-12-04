@@ -1,23 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import { deleteEmployee, ListEmployees } from '../services/EmployeeService';
+import { deleteEmployee, getDirectReports, getEligibleManagers, ListEmployees } from '../services/EmployeeService';
 import { useNavigate } from 'react-router-dom';
-import { MdPeople, MdPersonAdd, MdEdit, MdDelete, MdSearch, MdRefresh } from 'react-icons/md';
+import { MdPeople, MdPersonAdd, MdEdit, MdDelete, MdSearch, MdRefresh, MdSend } from 'react-icons/md';
+import { assignManager, resendActivation } from '../services/adminService';
+import { useAuth } from '../context/AuthContext';
 
 const ListEmployeeComponent = () => {
   const [employees, setEmployees] = useState([]);
+  const [managers, setManagers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState(null);
+  const [resendingId, setResendingId] = useState(null);
   const navigator = useNavigate();
+  const { role } = useAuth();
+  const [invitation, setInvitation] = useState('');
 
   useEffect(() => { getAllEmployees(); }, []);
 
   function getAllEmployees() {
     setLoading(true);
-    ListEmployees()
+    const employeeRequest = role === 'MANAGER' ? getDirectReports() : ListEmployees();
+    employeeRequest
       .then((response) => setEmployees(response.data))
       .catch(console.error)
       .finally(() => setLoading(false));
+    if (role === 'HR') getEligibleManagers().then((response) => setManagers(response.data || [])).catch(console.error);
   }
 
   const removeEmployee = (id) => {
@@ -26,6 +34,29 @@ const ListEmployeeComponent = () => {
       .then(() => getAllEmployees())
       .catch(console.error)
       .finally(() => setDeletingId(null));
+  };
+
+  const makeManager = async (id) => {
+    setInvitation('');
+    try {
+      const { data } = await assignManager(id);
+      setInvitation(data.activationUrl ? `Manager assigned. New activation link: ${data.activationUrl}` : 'Manager role assigned. The account was already active.');
+    } catch (error) {
+      alert(error.response?.data?.message || 'Unable to assign manager role.');
+    }
+  };
+
+  const resendEmployeeActivation = async (id) => {
+    setInvitation('');
+    setResendingId(id);
+    try {
+      const { data } = await resendActivation(id);
+      setInvitation(`New activation link generated. Share it securely with the employee: ${data.activationUrl}`);
+    } catch (error) {
+      alert(error.response?.data?.message || 'Unable to resend the activation link.');
+    } finally {
+      setResendingId(null);
+    }
   };
 
   const filtered = employees.filter((e) => {
@@ -54,10 +85,10 @@ const ListEmployeeComponent = () => {
           </div>
           <div>
             <h1 style={{ color: 'white', fontWeight: 700, fontSize: '22px', margin: 0, letterSpacing: '-0.02em' }}>
-              Employees
+              {role === 'MANAGER' ? 'My Team' : 'Employees'}
             </h1>
             <p style={{ color: '#64748b', fontSize: '13px', margin: '3px 0 0' }}>
-              {employees.length} total member{employees.length !== 1 ? 's' : ''}
+              {role === 'MANAGER' ? `${employees.length} direct report${employees.length !== 1 ? 's' : ''}` : `${employees.length} total member${employees.length !== 1 ? 's' : ''}`}
             </p>
           </div>
         </div>
@@ -82,7 +113,7 @@ const ListEmployeeComponent = () => {
           </button>
 
           {/* Add Employee */}
-          <button
+          {role !== 'MANAGER' && <button
             onClick={() => navigator('/add-employee')}
             style={{
               height: '40px', padding: '0 18px', borderRadius: '10px',
@@ -97,9 +128,13 @@ const ListEmployeeComponent = () => {
           >
             <MdPersonAdd style={{ fontSize: '18px' }} />
             Add Employee
-          </button>
+          </button>}
         </div>
       </div>
+
+      {invitation && <div style={{ marginBottom: '16px', padding: '12px', color: '#86efac', background: 'rgba(34,197,94,.1)', borderRadius: '8px', overflowWrap: 'anywhere' }}>{invitation}</div>}
+
+      {role === 'HR' && <ManagerTeams managers={managers} employees={employees} />}
 
       {/* ── Search bar ── */}
       <div style={{
@@ -145,7 +180,7 @@ const ListEmployeeComponent = () => {
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #1e2d45' }}>
-                {['ID', 'First Name', 'Last Name', 'Email', 'Actions'].map((h) => (
+                {['ID', 'First Name', 'Last Name', 'Email', ...(role === 'HR' ? ['Reporting Manager'] : []), ...(role !== 'MANAGER' ? ['Actions'] : [])].map((h) => (
                   <th key={h} style={{
                     padding: '14px 20px', textAlign: 'left',
                     fontSize: '11px', fontWeight: 600, textTransform: 'uppercase',
@@ -180,7 +215,8 @@ const ListEmployeeComponent = () => {
                   <td style={{ padding: '14px 20px', color: '#64748b', fontSize: '13px' }}>
                     {emp.email}
                   </td>
-                  <td style={{ padding: '14px 20px' }}>
+                  {role === 'HR' && <td style={{ padding: '14px 20px', color: emp.managerName ? '#c4b5fd' : '#475569', fontSize: '13px' }}>{emp.managerName || 'Unassigned'}</td>}
+                  {role !== 'MANAGER' && <td style={{ padding: '14px 20px' }}>
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         onClick={() => navigator(`/edit-employee/${emp.id}`)}
@@ -196,6 +232,15 @@ const ListEmployeeComponent = () => {
                       >
                         <MdEdit style={{ fontSize: '14px' }} /> Edit
                       </button>
+                      {role === 'HR' && <button onClick={() => makeManager(emp.id)} style={{ padding: '6px 14px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, border: '1px solid rgba(124,58,237,.35)', background: 'rgba(124,58,237,.1)', color: '#c4b5fd', cursor: 'pointer' }}>Make Manager</button>}
+                      {role === 'ADMIN' && <button
+                        onClick={() => resendEmployeeActivation(emp.id)}
+                        disabled={resendingId === emp.id}
+                        title="Generate a new activation link for a pending account"
+                        style={{ display: 'flex', alignItems: 'center', gap: '5px', padding: '6px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: 600, border: '1px solid rgba(167,139,250,.35)', background: 'rgba(124,58,237,.1)', color: '#c4b5fd', cursor: resendingId === emp.id ? 'not-allowed' : 'pointer', opacity: resendingId === emp.id ? .6 : 1 }}
+                      >
+                        <MdSend style={{ fontSize: '14px' }} /> {resendingId === emp.id ? 'Sending…' : 'Resend activation'}
+                      </button>}
                       <button
                         onClick={() => removeEmployee(emp.id)}
                         disabled={deletingId === emp.id}
@@ -214,7 +259,7 @@ const ListEmployeeComponent = () => {
                         <MdDelete style={{ fontSize: '14px' }} /> Delete
                       </button>
                     </div>
-                  </td>
+                  </td>}
                 </tr>
               ))}
             </tbody>
@@ -229,5 +274,22 @@ const ListEmployeeComponent = () => {
     </div>
   );
 };
+
+function ManagerTeams({ managers, employees }) {
+  if (!managers.length) return null;
+  return <section style={{ marginBottom: '1.5rem' }}>
+    <h2 style={{ color: 'white', fontSize: '15px', margin: '0 0 10px' }}>Manager teams</h2>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(230px,1fr))', gap: 12 }}>
+      {managers.map((manager) => {
+        const reports = employees.filter((employee) => String(employee.managerId) === String(manager.id));
+        return <div key={manager.id} style={{ background: '#111827', border: '1px solid #1e2d45', borderRadius: 12, padding: 14 }}>
+          <p style={{ color: '#ddd6fe', fontWeight: 700, fontSize: 14, margin: 0 }}>{manager.firstName} {manager.lastName}</p>
+          <p style={{ color: '#64748b', fontSize: 12, margin: '4px 0 10px' }}>{reports.length} direct report{reports.length !== 1 ? 's' : ''}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{reports.length ? reports.map((report) => <span key={report.id} style={{ padding: '4px 7px', borderRadius: 6, background: 'rgba(124,58,237,.12)', color: '#c4b5fd', fontSize: 11 }}>{report.firstName} {report.lastName}</span>) : <span style={{ color: '#475569', fontSize: 12 }}>No team members assigned</span>}</div>
+        </div>;
+      })}
+    </div>
+  </section>;
+}
 
 export default ListEmployeeComponent;

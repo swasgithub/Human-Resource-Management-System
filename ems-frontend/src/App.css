@@ -1,9 +1,4 @@
-/* 
-  App.css — kept minimal.
-  All global styles and Tailwind tokens are in index.css.
-  Legacy styles (footer, Add-btn) are preserved below 
-  in case the existing ListEmployee/Department components still reference them.
-*/
+
 
 .footer {
   position: absolute;

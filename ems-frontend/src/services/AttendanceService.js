@@ -1,5 +1,10 @@
-import axios from 'axios';
 
-const ATTENDANCE_REST_API_BASE_URL = 'http://localhost:8080/api/attendances';
+import api from './api';
 
-export const getAllAttendances = () => axios.get(ATTENDANCE_REST_API_BASE_URL);
+export const getAllAttendances = () => api.get('/api/attendances');
+export const getAttendanceById = (id) => api.get(`/api/attendances/${id}`);
+export const createAttendance = (data) => api.post('/api/attendances', data);
+export const updateAttendance = (id, data) => api.put(`/api/attendances/${id}`, data);
+export const deleteAttendance = (id) => api.delete(`/api/attendances/${id}`);
+export const getAttendanceByEmployee = (employeeId) =>
+  api.get(`/api/attendances/employee/${employeeId}`);

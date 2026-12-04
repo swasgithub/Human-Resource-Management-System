@@ -25,4 +25,26 @@ public class Employee {
 
     @Column(name="email id" , nullable = false , unique = true)
     private String email;
+
+    @Column(name = "phone_number")
+    private String phoneNumber;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "employment_status")
+    private EmploymentStatus employmentStatus = EmploymentStatus.ACTIVE;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "manager_id")
+    private Employee manager;
+
+    @PrePersist
+    void applyDefaults() {
+        if (employmentStatus == null) {
+            employmentStatus = EmploymentStatus.ACTIVE;
+        }
+    }
 }

@@ -12,6 +12,58 @@
   --font-family-inter: 'Inter', sans-serif;
 }
 
+/* ── Design-system CSS custom properties ─────────────────────────────── */
+/* These are plain :root variables usable anywhere — inline styles,       */
+/* regular CSS, and future component refactors.                           */
+:root {
+  /* Backgrounds */
+  --bg-base:        #080d1a;   /* page background */
+  --bg-elevated:    #0b1120;   /* sidebar / slightly lifted */
+  --bg-card:        #111827;   /* card surface */
+  --bg-input:       #0f172a;   /* input / form field */
+  --bg-hover:       rgba(30, 45, 69, 0.4);
+
+  /* Borders */
+  --border:         #1e2d45;
+  --border-subtle:  #1a2235;
+
+  /* Text */
+  --text-primary:   #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
+  --text-faint:     #475569;
+  --text-dimmer:    #334155;
+
+  /* Brand / accent */
+  --accent:         #7c3aed;
+  --accent-light:   #a78bfa;
+  --accent-bg:      rgba(124, 58, 237, 0.15);
+  --accent-border:  rgba(124, 58, 237, 0.3);
+
+  /* Semantic colours */
+  --color-success:  #34d399;
+  --color-warning:  #fbbf24;
+  --color-danger:   #f87171;
+  --color-info:     #60a5fa;
+
+  /* Layout */
+  --sidebar-w:      256px;
+  --sidebar-w-collapsed: 72px;
+  --sidebar-transition: width 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  --content-transition: margin-left 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Radius */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-xl:   20px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.3);
+  --shadow-popup: 0 25px 60px rgba(0, 0, 0, 0.5);
+}
+
 /* ── Global resets ────────────────────────────────────────────────────── */
 *, *::before, *::after {
   margin: 0;
@@ -31,6 +83,74 @@ body {
 ::-webkit-scrollbar-track  { background: #0f172a; }
 ::-webkit-scrollbar-thumb  { background: #7c3aed; border-radius: 3px; }
 
-/* ── Recharts override for dark bg ──────────────────────────────────── */
-.recharts-legend-item-text { color: #94a3b8 !important; font-size: 12px; }
-.recharts-default-legend   { padding-top: 12px !important; }
+/* ── Mobile sidebar overlay ───────────────────────────────────────────── */
+/* On mobile the sidebar slides in as a full-height drawer over the       */
+/* content. A semi-transparent backdrop captures outside clicks.          */
+
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 40;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  animation: fadeIn 0.2s ease;
+}
+
+.sidebar-backdrop.visible {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Mobile: content area takes full width */
+@media (max-width: 768px) {
+  .authenticated-layout-content {
+    margin-left: 0 !important;
+  }
+}
+
+/* Manager dashboard responsive stacking */
+@media (max-width: 760px) {
+  .manager-dashboard-grid { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+@media (max-width: 460px) {
+  .manager-dashboard-grid > div { min-height: 0 !important; }
+}
+
+/* ── Skeleton / shimmer animation ────────────────────────────────────── */
+/* Used by Skeleton and SkeletonCard components in SharedComponents.jsx   */
+@keyframes shimmer {
+  from { background-position: -400% 0; }
+  to   { background-position:  400% 0; }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #1e2d45 25%,
+    rgba(255, 255, 255, 0.045) 50%,
+    #1e2d45 75%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+/* Screen-reader only utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

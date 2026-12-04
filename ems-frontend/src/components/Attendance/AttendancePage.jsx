@@ -4,7 +4,8 @@ import {
   MdRefresh, MdSearch, MdToday,
 } from 'react-icons/md';
 import { getAllAttendances } from '../../services/AttendanceService';
-import { ListEmployees } from '../../services/EmployeeService';
+import { getDirectReports, ListEmployees } from '../../services/EmployeeService';
+import { useAuth } from '../../context/AuthContext';
 import './AttendancePage.css';
 
 const STATUS = {
@@ -31,6 +32,7 @@ const hoursLabel = (hours) => {
 const csvValue = (value) => `"${String(value ?? '').replaceAll('"', '""')}"`;
 
 export default function AttendancePage() {
+  const { role } = useAuth();
   const [attendances, setAttendances] = useState([]);
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -43,7 +45,8 @@ export default function AttendancePage() {
     setLoading(true);
     setError('');
     try {
-      const [attendanceResult, employeeResult] = await Promise.all([getAllAttendances(), ListEmployees()]);
+      const employeeRequest = role === 'MANAGER' ? getDirectReports() : ListEmployees();
+      const [attendanceResult, employeeResult] = await Promise.all([getAllAttendances(), employeeRequest]);
       setAttendances(attendanceResult.data || []);
       setEmployees(employeeResult.data || []);
     } catch (requestError) {
@@ -52,12 +55,12 @@ export default function AttendancePage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [role]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
   const employeeMap = useMemo(() => new Map(employees.map((employee) => [String(employee.id), employee])), [employees]);
-  const datedRecords = useMemo(() => attendances.filter((record) => record.date === date), [attendances, date]);
+  const datedRecords = useMemo(() => attendances.filter((record) => record.date === date && (role !== 'MANAGER' || employeeMap.has(String(record.employeeId)))), [attendances, date, employeeMap, role]);
   const rows = useMemo(() => datedRecords.map((record) => ({
     ...record,
     employee: employeeMap.get(String(record.employeeId)),

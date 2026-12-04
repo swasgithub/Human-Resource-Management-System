@@ -2,6 +2,7 @@ package com.EMS.ems_backend.mapper;
 
 import com.EMS.ems_backend.dto.EmployeeDto;
 import com.EMS.ems_backend.entity.Employee;
+import com.EMS.ems_backend.entity.EmploymentStatus;
 
 public class EmployeeMapper {
 
@@ -10,16 +11,25 @@ public class EmployeeMapper {
                 employee.getId(),
                 employee.getFirstName(),
                 employee.getLastName(),
-                employee.getEmail()
+                employee.getEmail(),
+                employee.getPhoneNumber(),
+                employee.getEmploymentStatus() == null ? EmploymentStatus.ACTIVE : employee.getEmploymentStatus(),
+                employee.getDepartment() == null ? null : employee.getDepartment().getId(),
+                employee.getDepartment() == null ? null : employee.getDepartment().getDepartmentName(),
+                employee.getManager() == null ? null : employee.getManager().getId(),
+                employee.getManager() == null ? null : employee.getManager().getFirstName() + " " + employee.getManager().getLastName(),
+                null
         );
     }
     public static Employee tomapEmployee(EmployeeDto employeeDto){
-        return new Employee(
-                employeeDto.getId(),
-                employeeDto.getFirstName(),
-                employeeDto.getLastName(),
-                employeeDto.getEmail()
-        );
+        Employee employee = new Employee();
+        employee.setId(employeeDto.getId());
+        employee.setFirstName(employeeDto.getFirstName());
+        employee.setLastName(employeeDto.getLastName());
+        employee.setEmail(employeeDto.getEmail());
+        employee.setPhoneNumber(employeeDto.getPhoneNumber());
+        employee.setEmploymentStatus(employeeDto.getEmploymentStatus());
+        return employee;
     }
 
 }

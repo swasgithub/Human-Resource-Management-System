@@ -24,7 +24,7 @@ public class Attendance {
     private Employee employee;
 
     @Column(name = "Date", nullable = false)
-    private LocalDate Date;
+    private LocalDate date;
     private LocalTime checkIn;
     private LocalTime checkOut;
     private Double totalWorkingHours;
